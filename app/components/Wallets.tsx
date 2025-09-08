@@ -3,7 +3,6 @@ import React, {useEffect, useState} from 'react';
 import {
   usePrivy,
   useWallets,
-  useSolanaWallets,
   WalletWithMetadata,
   useGuestAccounts,
 } from '@privy-io/react-auth';
@@ -11,7 +10,6 @@ import {useRouter} from 'next/navigation';
 import {ToastContainer, toast} from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import EthereumWallet from '../components/EthereumWallet';
-import SolanaWallet from '../components/SolanaWallet';
 import SmartWallet from '../components/SmartWallet';
 
 export default function Wallets() {
@@ -19,7 +17,6 @@ export default function Wallets() {
 
   const {ready, authenticated, createWallet: createEthereumWallet, user} = usePrivy();
   const {wallets: ethereumWallets} = useWallets();
-  const {createWallet: createSolanaWallet, wallets: solanaWallets} = useSolanaWallets();
   const {createGuestAccount} = useGuestAccounts();
   const [showSmartWallet, setShowSmartWallet] = useState(false);
   const [pendingAction, setPendingAction] = useState('');
@@ -50,13 +47,11 @@ export default function Wallets() {
   useEffect(() => {
     if (pendingAction === 'Ethereum') {
       createEthereumWallet({createAdditional: true});
-    } else if (pendingAction === 'Solana') {
-      createSolanaWallet();
     } else if (pendingAction === 'EthereumSmartWallet') {
       setShowSmartWallet(true);
     }
     setPendingAction('');
-  }, [user, createEthereumWallet, createSolanaWallet, pendingAction, setPendingAction]);
+  }, [user, createEthereumWallet, pendingAction, setPendingAction]);
 
   const createWallet = async (walletType: string) => {
     if (ready && !authenticated && !user?.isGuest) {
@@ -148,18 +143,6 @@ export default function Wallets() {
             )}
           </div>
         </div>
-        {solanaWallets.length > 0 && (
-          <div className="mb-4">
-            <h2 className="text-xl font-semibold mb-2">Solana</h2>
-            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-2">
-              {solanaWallets.map((wallet, index) => (
-                <div key={wallet.address}>
-                  <SolanaWallet wallet={wallet} index={index} />
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );

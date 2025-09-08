@@ -5,10 +5,12 @@ import Login from './components/Login';
 import Wallets from './components/Wallets';
 
 export default function Home() {
-  const {ready} = usePrivy();
+  const {ready, user} = usePrivy();
   if (!ready) {
     return <div></div>;
   }
+
+  console.log(user);
 
   return (
     <div className="flex flex-col items-center min-h-screen bg-gray-100">

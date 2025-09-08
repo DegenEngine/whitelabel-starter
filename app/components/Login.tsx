@@ -3,9 +3,26 @@ import {useEffect, useState} from 'react';
 import {useLoginWithEmail, useLoginWithSms, useGuestAccounts, usePrivy} from '@privy-io/react-auth';
 import OAuth from './OAuth';
 
+// Helper function to POST to /api/user and log the response
+async function postUserApi() {
+  try {
+    const res = await fetch('/api/user', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        credentials: 'include',
+      },
+    });
+    const data = await res.json();
+    console.log('POST /api/user response:', data);
+  } catch (err) {
+    console.error('Error posting to /api/user:', err);
+  }
+}
+
 const Login = () => {
   const {createGuestAccount} = useGuestAccounts();
-  const {ready, authenticated, logout} = usePrivy();
+  const {ready, authenticated, logout, user} = usePrivy();
 
   /**
    * Logic for using whitelabel email auth
@@ -16,13 +33,15 @@ const Login = () => {
     loginWithCode: loginWithCodeEmail,
     state: stateEmail,
   } = useLoginWithEmail({
-    onComplete: ({ user, isNewUser, wasAlreadyAuthenticated, loginMethod }) => {
+    onComplete: async ({ user, isNewUser, wasAlreadyAuthenticated, loginMethod }) => {
       console.log('🔑 ✅ User successfully logged in with email', {
         user,
         isNewUser,
         wasAlreadyAuthenticated,
         loginMethod,
       });
+      // Call the POST API after successful login
+      await postUserApi();
     },
     onError: (error) => {
       console.log(error);
@@ -52,13 +71,15 @@ const Login = () => {
     loginWithCode: loginWithCodeSms,
     state: stateSms,
   } = useLoginWithSms({
-    onComplete: ({ user, isNewUser, wasAlreadyAuthenticated, loginMethod }) => {
+    onComplete: async ({ user, isNewUser, wasAlreadyAuthenticated, loginMethod }) => {
       console.log('🔑 ✅ User successfully logged in with Sms', {
         user,
         isNewUser,
         wasAlreadyAuthenticated,
         loginMethod,
       });
+      // Call the POST API after successful login
+      await postUserApi();
     },
     onError: (error) => {
       console.log(error);
